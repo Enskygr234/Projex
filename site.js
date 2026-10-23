@@ -1,49 +1,21 @@
 "use strict";
-/* Sade başlangıç: data/projects.json'dan kartları kategorilere göre üretir.
-   ChatGPT tasarlarken PLAN.md'deki güvenlik kurallarına uymalı. */
-const KATEGORI = { oyun: "Oyunlar", uygulama: "Uygulamalar", arac: "Araçlar", diger: "Diğer" };
-const EMOJI = { oyun: "🎮", uygulama: "📱", arac: "🧰", diger: "📦" };
-const PLATFORM = { android: "Android", windows: "Windows" };
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const guvenliUrl = u => { try { const x = new URL(u, location.href); return x.protocol === "https:" || x.origin === location.origin ? x.href : null; } catch (e) { return null; } };
-const mb = b => (b / 1048576).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " MB";
-
-let projeler = [], secili = "hepsi";
-
-function kart(p) {
-  const k = el("article", "kart"), kapak = el("div", "kapak");
-  const src = p.kapak && guvenliUrl(p.kapak);
-  if (src) { const img = el("img"); img.src = src; img.alt = ""; img.loading = "lazy"; kapak.append(img); }
-  else kapak.textContent = EMOJI[p.kategori] || "📦";
-  const ic = el("div", "ic");
-  ic.append(el("h2", "", p.ad), el("p", "", p.aciklama || ""));
-  const linkler = el("div");
-  for (const d of p.dosyalar || []) {
-    const href = guvenliUrl(d.url); if (!href) continue;
-    const a = el("a", "", `${PLATFORM[d.platform] || "İndir"} için indir · ${mb(d.boyut || 0)}`);
-    a.href = href; a.rel = "noopener noreferrer"; a.setAttribute("download", "");
-    linkler.append(a);
-  }
-  ic.append(linkler); k.append(kapak, ic);
-  return k;
-}
-
-function ciz() {
-  const sayilar = { hepsi: projeler.length };
-  projeler.forEach(p => { sayilar[p.kategori] = (sayilar[p.kategori] || 0) + 1; });
-  const nav = document.getElementById("sekmeler");
-  nav.replaceChildren(...[["hepsi", "Hepsi"], ...Object.entries(KATEGORI)].filter(([k]) => sayilar[k]).map(([k, ad]) => {
-    const b = el("button", "", `${ad} (${sayilar[k]})`); b.type = "button";
-    b.setAttribute("aria-pressed", String(k === secili));
-    b.addEventListener("click", () => { secili = k; ciz(); });
-    return b;
-  }));
-  const liste = projeler.filter(p => secili === "hepsi" || p.kategori === secili);
-  const alan = document.getElementById("kartlar");
-  alan.replaceChildren(...(liste.length ? liste.map(kart) : [el("p", "bos", "Henüz yayınlanmış proje yok.")]));
-}
-
-fetch("data/projects.json", { cache: "no-cache" })
-  .then(r => r.json())
-  .then(j => { projeler = Array.isArray(j.projeler) ? j.projeler.filter(p => p && KATEGORI[p.kategori]) : []; ciz(); })
-  .catch(() => { document.getElementById("kartlar").replaceChildren(el("p", "bos", "Projeler yüklenemedi. Sayfayı yenile.")); });
+const KATEGORI={oyun:{ad:"Oyunlar",emoji:"🎮"},uygulama:{ad:"Uygulamalar",emoji:"📱"},arac:{ad:"Araçlar",emoji:"🧰"},diger:{ad:"Diğer",emoji:"✳"}};
+const PLATFORM={android:"Android",windows:"Windows"};
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=String(text);return n;};
+function guvenliUrl(value,imageOnly=false){if(typeof value!=="string"||!value.trim())return null;try{const u=new URL(value,location.href);if(u.username||u.password)return null;if(imageOnly)return u.origin===location.origin?u.href:null;return u.protocol==="https:"||u.origin===location.origin?u.href:null;}catch{return null;}}
+const temiz=(v,max=500)=>typeof v==="string"?v.trim().slice(0,max):"";
+function gecerli(p){return p&&typeof p==="object"&&typeof p.id==="string"&&/^[a-zA-Z0-9_-]{1,80}$/.test(p.id)&&temiz(p.ad,120)&&Object.hasOwn(KATEGORI,p.kategori);}
+function boyut(b){const n=Number(b);if(!Number.isFinite(n)||n<0)return"Boyut bilinmiyor";if(n<1024)return n.toLocaleString("tr-TR")+" B";if(n<1048576)return(n/1024).toLocaleString("tr-TR",{maximumFractionDigits:1})+" KB";return(n/1048576).toLocaleString("tr-TR",{maximumFractionDigits:1})+" MB";}
+function tarih(v){if(typeof v!=="string")return"";const d=new Date(v);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("tr-TR",{day:"2-digit",month:"short",year:"numeric"}).format(d);}
+let projeler=[],kategori="hepsi",arama="",siralama="yeni";
+const zaman=p=>{const n=Date.parse(p.guncelleme||p.eklenme||"");return Number.isFinite(n)?n:0;};
+function kapak(p,i){const box=el("div","project-cover"),src=p.kapak?guvenliUrl(p.kapak,true):null;if(src){const img=el("img");img.src=src;img.alt="";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>{img.remove();box.append(el("span","cover-emoji",KATEGORI[p.kategori].emoji));},{once:true});box.append(img);}else box.append(el("span","cover-emoji",KATEGORI[p.kategori].emoji));box.append(el("span","cover-index","PX / "+String(i+1).padStart(2,"0")));return box;}
+function dosya(f){if(!f||typeof f!=="object")return null;const href=guvenliUrl(f.url);if(!href)return null;const a=el("a","download-link");a.href=href;a.rel="noopener noreferrer";a.setAttribute("download","");a.setAttribute("aria-label",(PLATFORM[f.platform]||"Dosya")+" indirme bağlantısı: "+(temiz(f.ad,150)||"Dosyayı indir"));a.append(el("span","download-symbol","↓"),el("span","download-label",PLATFORM[f.platform]||"İndir"),el("span","file-size",boyut(f.boyut)));return a;}
+function kart(p,i){const card=el("article","project-card"),body=el("div","project-content"),meta=el("div","project-meta"),cat=KATEGORI[p.kategori];card.append(kapak(p,i));meta.append(el("span","category-tag",cat.emoji+"  "+cat.ad));const date=tarih(p.guncelleme||p.eklenme);if(date)meta.append(el("span","project-date",date));body.append(meta,el("h3","",temiz(p.ad,120)),el("p","project-description",temiz(p.aciklama,600)||"Bu proje için henüz açıklama eklenmemiş."));const files=el("div","project-files");let count=0;for(const f of(Array.isArray(p.dosyalar)?p.dosyalar:[])){const a=dosya(f);if(a){files.append(a);count++;}}if(!count)files.append(el("span","no-files","Şu anda indirilebilir dosya yok."));body.append(files);card.append(body);return card;}
+function gorunen(){const q=arama.toLocaleLowerCase("tr-TR"),list=projeler.filter(p=>(kategori==="hepsi"||p.kategori===kategori)&&(!q||[p.ad,p.aciklama,KATEGORI[p.kategori].ad].map(v=>temiz(v,600).toLocaleLowerCase("tr-TR")).join(" ").includes(q)));list.sort((a,b)=>siralama==="ad"?temiz(a.ad).localeCompare(temiz(b.ad),"tr"):siralama==="eski"?zaman(a)-zaman(b):zaman(b)-zaman(a));return list;}
+function sekmeler(){const items=[["hepsi","Hepsi","✳",projeler.length],...Object.entries(KATEGORI).map(([k,v])=>[k,v.ad,v.emoji,projeler.filter(p=>p.kategori===k).length])];$("sekmeler").replaceChildren(...items.map(([key,label,emoji,count])=>{const b=el("button","category-button");b.type="button";b.setAttribute("aria-pressed",String(key===kategori));b.append(el("span","",emoji),el("span","",label),el("span","category-count",count));b.addEventListener("click",()=>{kategori=key;sekmeler();ciz();});return b;}));}
+function bos(title,desc,reset){const box=el("div","empty");box.append(el("b","","⌕"),el("h3","",title),el("p","",desc));if(reset){const b=el("button","reset","Filtreleri temizle");b.type="button";b.addEventListener("click",()=>{arama="";kategori="hepsi";$("arama").value="";sekmeler();ciz();$("arama").focus();});box.append(b);}return box;}
+function ciz(){const list=gorunen(),area=$("kartlar");area.setAttribute("aria-busy","false");$("toplam-sayi").textContent=String(projeler.length);$("sonuc-metni").textContent=list.length+" proje gösteriliyor";if(!list.length){const filtered=Boolean(arama)||kategori!=="hepsi";area.replaceChildren(filtered?bos("Aradığın proje bulunamadı.","Aramanı veya kategori seçimini değiştirerek yeniden deneyebilirsin.",true):bos("Kütüphane hazırlanıyor.","Yeni projeler yayınlandığında burada görünecek.",false));return;}area.replaceChildren(...list.map(kart));}
+$("arama").addEventListener("input",e=>{arama=temiz(e.target.value,120);ciz();});$("sirala").addEventListener("change",e=>{siralama=e.target.value;ciz();});$("yil").textContent=String(new Date().getFullYear());
+fetch("data/projects.json",{cache:"no-cache",credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error("Veri alınamadı");return r.json();}).then(data=>{projeler=Array.isArray(data.projeler)?data.projeler.filter(gecerli):[];sekmeler();ciz();}).catch(()=>{$("kartlar").setAttribute("aria-busy","false");$("toplam-sayi").textContent="—";$("sonuc-metni").textContent="Kütüphane şu anda açılamıyor";$("kartlar").replaceChildren(bos("Projeler yüklenemedi.","Bağlantını kontrol edip sayfayı yenilemeyi deneyebilirsin.",false));});
