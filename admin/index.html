@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<script src="guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projex yönetim</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<section id="giris" class="panel narrow" hidden>
+  <h1>Projex yönetim</h1>
+  <p class="muted">Giriş için yalnızca Projex reposuna yetkili GitHub token'ını kullan. Token bu sekmede kalır; sekmeyi kapatınca silinir.</p>
+  <form id="girisForm" autocomplete="off">
+    <label for="token">GitHub token</label>
+    <input id="token" type="password" spellcheck="false" placeholder="github_pat_…" required>
+    <button class="btn primary" type="submit">Giriş yap</button>
+    <p class="err" id="girisHata" role="alert"></p>
+  </form>
+  <details>
+    <summary>Token nasıl oluşturulur?</summary>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/personal-access-tokens/new</a> sayfasını aç.</li>
+      <li>Repository access: <b>Only select repositories → Projex</b></li>
+      <li>Permissions: <b>Contents: Read and write</b>, <b>Actions: Read-only</b>, <b>Checks: Read-only</b></li>
+      <li>Generate token'a bas, çıkan kodu buraya yapıştır.</li>
+    </ol>
+  </details>
+</section>
+
+<div id="uygulama" hidden>
+  <header class="top">
+    <h1>Projex yönetim</h1>
+    <div class="top-r">
+      <a class="btn" href="../" target="_blank" rel="noopener noreferrer">Siteyi aç</a>
+      <button class="btn" id="cikis" type="button">Çıkış yap</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel">
+      <h2 id="formBaslik">Proje yayınla</h2>
+      <form id="yukleForm" autocomplete="off" novalidate>
+        <div class="drop" id="drop">
+          <input id="dosya" type="file" accept=".apk,.exe" multiple>
+          <p><b>APK ya da EXE seç</b> veya buraya sürükle</p>
+          <p class="muted small">En fazla 2 dosya (biri Android, biri Windows), her biri en fazla 95 MB.</p>
+        </div>
+        <ul class="secilen" id="secilen"></ul>
+
+        <label for="ad">Ad</label>
+        <input id="ad" maxlength="60" required>
+
+        <label for="aciklama">Açıklama</label>
+        <textarea id="aciklama" maxlength="400" rows="3" placeholder="Bir iki cümleyle ne olduğunu anlat."></textarea>
+        <p class="muted small sayac"><span id="sayac">0</span>/400</p>
+
+        <label for="kategori">Kategori</label>
+        <select id="kategori">
+          <option value="oyun">Oyunlar</option>
+          <option value="uygulama">Uygulamalar</option>
+          <option value="arac">Araçlar</option>
+          <option value="diger">Diğer</option>
+        </select>
+
+        <label for="kapak">Kapak görseli <span class="muted">(isteğe bağlı: PNG, JPG ya da WEBP, en fazla 2 MB)</span></label>
+        <input id="kapak" type="file" accept=".png,.jpg,.jpeg,.webp">
+        <img id="kapakOn" class="kapak-on" alt="" hidden>
+
+        <details class="ileri">
+          <summary>Proje kimliği</summary>
+          <label for="pid">Kimlik (adresi belirler)</label>
+          <input id="pid" maxlength="40" spellcheck="false">
+          <p class="muted small">Küçük harf, rakam ve tire. Aynı kimlikle yükleme yaparsan mevcut proje güncellenir.</p>
+        </details>
+        <p class="note" id="guncelNot" hidden></p>
+
+        <div class="row-btns">
+          <button class="btn primary" id="yayinlaBtn" type="submit">Yayınla</button>
+          <button class="btn" id="temizleBtn" type="button">Formu temizle</button>
+        </div>
+        <p class="err" id="formHata" role="alert"></p>
+      </form>
+
+      <ol class="adimlar" id="adimlar" hidden aria-live="polite"></ol>
+    </section>
+
+    <section class="panel">
+      <div class="liste-bas">
+        <h2>Yayındaki projeler</h2>
+        <button class="btn small" id="yenile" type="button">Yenile</button>
+      </div>
+      <ul class="projeler" id="projeler"><li class="muted">Yükleniyor…</li></ul>
+    </section>
+  </main>
+</div>
+
+<dialog id="onay">
+  <form method="dialog">
+    <p id="onayMetin"></p>
+    <div class="row-btns">
+      <button class="btn danger" value="evet">Evet, sil</button>
+      <button class="btn" value="hayir">Vazgeç</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="admin.js"></script>
+</body>
+</html>

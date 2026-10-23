@@ -1,0 +1,61 @@
+name: Projex yayınla
+# Yönetici paneli yukleme dalına commit atınca çalışır.
+on:
+  push:
+    branches: [yukleme]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: projex-yayin
+  cancel-in-progress: false
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Siteyi al (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - name: Yükleme kutusunu al
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: kutu
+          sparse-checkout: inbox
+      - name: Denetle ve yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 site/.github/scripts/yayinla.py --inbox kutu/inbox --site site
+      - name: Değişiklikleri kaydet
+        id: kaydet
+        working-directory: site
+        run: |
+          git add -A data assets
+          if git diff --cached --quiet; then echo "degisti=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "projex-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Projeler güncellendi"
+          git push -q origin HEAD:main
+          echo "degisti=1" >> "$GITHUB_OUTPUT"
+      - name: Siteyi yeniden yayınla
+        if: ${{ steps.kaydet.outputs.degisti == '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"
+      - name: Yükleme kutusunu boşalt
+        # Sadece bu çalışmanın gördüğü sürümü siler; arada yeni yükleme geldiyse ona dokunmaz.
+        working-directory: kutu
+        run: git push -q --force-with-lease=refs/heads/yukleme:${{ github.sha }} origin :refs/heads/yukleme || echo "Yeni bir yükleme geldi, kutu bir sonraki çalışmada boşalacak."
+      - name: Reddedilen yükleme var mı?
+        run: |
+          if [ -s "$RUNNER_TEMP/projex-red.txt" ]; then
+            while IFS= read -r satir; do echo "::error title=Reddedildi::$satir"; done < "$RUNNER_TEMP/projex-red.txt"
+            exit 1
+          fi
+

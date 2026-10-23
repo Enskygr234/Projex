@@ -1,0 +1,64 @@
+html:not(.ok) body{visibility:hidden}
+:root{--bg:#0b1422;--panel:#111d30;--line:#22324b;--text:#eaf2fb;--muted:#93a7bf;--accent:#5ef2c2;--ember:#ff9a4d;--err:#ff7a7a;--ok:#7ee2a8;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:24px 16px}
+a{color:var(--accent)}
+h1{font-size:24px}
+h2{font-size:18px;margin-bottom:14px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.narrow{max-width:460px;margin:8vh auto 0}
+.narrow h1{margin-bottom:8px}
+.narrow form{margin:18px 0}
+.narrow details{margin-top:6px;color:var(--muted);font-size:14px}
+.narrow ol{padding-left:20px;margin-top:8px}
+.top{max-width:1180px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top-r{display:flex;gap:8px}
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,textarea,select{width:100%;background:#0b1626;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+textarea{resize:vertical}
+.sayac{text-align:right;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:#17263d;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:9px 16px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:#3a5274}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--ember);border-color:var(--ember);color:#2a1300}
+.btn.danger{background:#3a1620;border-color:#6b2a37;color:#ffc2c9}
+.btn.small{padding:6px 12px;font-size:13px}
+.narrow .btn.primary{margin-top:14px;width:100%;justify-content:center}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.err{color:var(--err);margin-top:10px;min-height:1em}
+.note{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(94,242,194,.08);border:1px solid rgba(94,242,194,.25);font-size:14px}
+.drop{position:relative;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;transition:border-color .2s,background .2s}
+.drop.ust{border-color:var(--accent);background:rgba(94,242,194,.06)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.secilen{list-style:none;padding:0;margin-top:10px;display:grid;gap:6px}
+.secilen li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:#0b1626;font-size:14px}
+.secilen .bad{color:var(--err)}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.tag.android{background:rgba(126,226,168,.15);color:var(--ok)}
+.tag.windows{background:rgba(140,196,255,.15);color:#8cc4ff}
+.kapak-on{margin-top:10px;max-height:140px;border-radius:10px}
+.ileri{margin-top:14px;color:var(--muted);font-size:14px}
+.ileri summary{cursor:pointer}
+.adimlar{list-style:none;padding:0;margin-top:20px;display:grid;gap:8px}
+.adimlar li{padding:10px 12px;border-radius:10px;background:#0b1626;font-size:14px}
+.adimlar li::before{content:"○ ";color:var(--muted)}
+.adimlar li.calisiyor::before{content:"◐ ";color:var(--ember)}
+.adimlar li.tamam::before{content:"✓ ";color:var(--ok)}
+.adimlar li.hata{color:var(--err)}
+.adimlar li.hata::before{content:"✕ "}
+.liste-bas{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.liste-bas h2{margin:0}
+.projeler{list-style:none;padding:0;display:grid;gap:8px}
+.projeler li.p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-radius:12px;background:#0b1626;border:1px solid var(--line)}
+.projeler .bilgi{min-width:0}
+.projeler .ad{font-weight:700}
+.projeler .alt{color:var(--muted);font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.projeler .eylem{display:flex;gap:6px;flex:none}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:360px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}

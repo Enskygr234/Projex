@@ -1,0 +1,20 @@
+/* Sade başlangıç stili — tasarımı ChatGPT yapacak. */
+html:not(.ok) body{visibility:hidden}
+:root{color-scheme:dark;--bg:#0b1422;--kart:#111d30;--cizgi:#22324b;--yazi:#eaf2fb;--soluk:#93a7bf;--vurgu:#ff9a4d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--yazi);font:16px/1.55 system-ui,sans-serif;padding:32px 16px}
+.bas,main{max-width:1100px;margin:0 auto}
+.bas h1{font-size:40px}
+.bas p{color:var(--soluk);margin:6px 0 24px}
+.sekmeler{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.sekmeler button{background:var(--kart);border:1px solid var(--cizgi);color:var(--soluk);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.sekmeler button[aria-pressed="true"]{background:var(--yazi);color:var(--bg)}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.kart .kapak{aspect-ratio:16/9;background:#17263d;display:grid;place-items:center;font-size:44px}
+.kart .kapak img{width:100%;height:100%;object-fit:cover}
+.kart .ic{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.kart h2{font-size:19px}
+.kart p{color:var(--soluk);font-size:14px;flex:1}
+.kart a{display:inline-block;background:var(--vurgu);color:#2a1300;text-decoration:none;font-weight:600;font-size:14px;padding:9px 14px;border-radius:999px;margin:2px 6px 0 0}
+.bos{color:var(--soluk)}
